@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Профиль авторизованного через Google пользователя с настройками последнего сценария.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID владельца профиля",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Отображаемое имя пользователя из Google Account",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "description": "Email пользователя",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL аватара профиля",
+          "maxLength": 500
+        },
+        "lastScenario": {
+          "type": "string",
+          "description": "Последний выбранный игровой сценарий",
+          "enum": ["standard_2013", "crimea_hub", "sandbox"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверная метка времени создания профиля"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверная метка времени последнего обновления профиля"
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "lastScenario", "createdAt", "updatedAt"]
+    },
+    "CloudSave": {
+      "title": "CloudSave",
+      "description": "Облачное сохранение игры Global Air Dispatch 2013 с бинарным пакетом .gat2013 и метаданными.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID владельца сохранения",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotName": {
+          "type": "string",
+          "description": "Название слота облачного сохранения",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "scenario": {
+          "type": "string",
+          "description": "Игровой сценарий",
+          "enum": ["standard_2013", "crimea_hub", "sandbox"],
+          "maxLength": 32
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Внутриигровая дата сохранения",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "gameDay": {
+          "type": "number",
+          "description": "Номер игрового дня"
+        },
+        "money": {
+          "type": "number",
+          "description": "Бюджет авиакомпании на момент сохранения"
+        },
+        "unlockedCountriesCount": {
+          "type": "integer",
+          "description": "Количество открытых стран"
+        },
+        "activeRoutesCount": {
+          "type": "integer",
+          "description": "Количество активных маршрутов"
+        },
+        "totalPassengersServed": {
+          "type": "integer",
+          "description": "Суммарное количество перевезённых пассажиров"
+        },
+        "payload": {
+          "type": "string",
+          "format": "bytes",
+          "description": "Бинарное состояние мира формата .gat2013 (Firestore Bytes)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверная метка времени создания слота"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверная метка времени последнего сохранения"
+        }
+      },
+      "required": [
+        "ownerId",
+        "slotName",
+        "scenario",
+        "dateLabel",
+        "gameDay",
+        "money",
+        "unlockedCountriesCount",
+        "activeRoutesCount",
+        "totalPassengersServed",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Запись администратора в доверенной коллекции admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID администратора",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email администратора",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверная метка времени назначения"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Личные профили игроков (доступ только владельцу или администратору)."
+    },
+    "/users/{userId}/saves/{saveId}": {
+      "schema": { "$ref": "#/entities/CloudSave" },
+      "description": "Облачные сохранения игрока в формате Firestore Bytes (.gat2013)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Доверенный реестр администраторов."
+    }
+  }
+}
